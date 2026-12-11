@@ -1,38 +1,27 @@
-export default function CategoryBar({ categories, active, onSelect, accentColor }) {
+export default function CategoryBar({ categories, active, onSelect, sort, onSort }) {
   return (
-    <div
-      className="category-bar"
-      style={{
-        display: 'flex',
-        gap: 8,
-        padding: '10px 32px',
-        flexWrap: 'wrap',
-        background: '#fcfbf9',
-        borderBottom: '1px solid #eeefec',
-      }}
-    >
-      {['All', ...categories].map((cat) => {
-        const isActive = cat === active;
-        return (
+    <div className="category-bar">
+      <div role="group" aria-label="Categories" className="category-bar__cats">
+        {['All', ...categories].map((c) => (
           <button
-            key={cat}
-            onClick={() => onSelect(cat)}
-            style={{
-              padding: '7px 14px',
-              border: '1px solid',
-              borderColor: isActive ? accentColor : '#dfe3e0',
-              borderRadius: 20,
-              fontSize: 12.5,
-              fontWeight: 600,
-              cursor: 'pointer',
-              background: isActive ? accentColor : '#fff',
-              color: isActive ? '#fff' : '#3a423e',
-            }}
+            key={c}
+            type="button"
+            onClick={() => onSelect(c)}
+            aria-pressed={active === c}
+            className={'cat-btn' + (active === c ? ' cat-btn--active' : '')}
           >
-            {cat}
+            {c}
           </button>
-        );
-      })}
+        ))}
+      </div>
+      <label className="sort-field">
+        Sort
+        <select value={sort} onChange={(e) => onSort(e.target.value)}>
+          <option value="default">Featured order</option>
+          <option value="asc">Price: low to high</option>
+          <option value="desc">Price: high to low</option>
+        </select>
+      </label>
     </div>
   );
 }

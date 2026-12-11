@@ -1,143 +1,148 @@
-import { useState } from 'react';
-import { badgeInfo, formatINR } from '../data/products.js';
-import InfoPopover from './InfoPopover.jsx';
+import { formatINR, plural, maxSetsFor, nextTierMessage } from '../data/businessLogic.js';
 
-function CartLine({ line, onInc, onDec, onRemove }) {
-  const badge = badgeInfo(line.brandType);
+function Chip({ isRising }) {
+  const bg = isRising ? '#fbe5cb' : '#dcece6';
+  const dot = isRising ? '#c2570a' : '#0d3f3a';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 16, background: '#fff', border: '1px solid #e2e5e1', borderRadius: 6, padding: '14px 16px', flexWrap: 'wrap' }}>
-      <div style={{ flex: 1, minWidth: 200 }}>
-        <span
-          style={{
-            fontSize: 10,
-            fontWeight: 700,
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
-            padding: '3px 8px',
-            borderRadius: 3,
-            width: 'fit-content',
-            display: 'inline-block',
-            marginBottom: 6,
-            background: badge.bg,
-            color: badge.color,
-          }}
-        >
-          {badge.label}
-        </span>
-        <div style={{ fontSize: 11, textTransform: 'uppercase', color: '#667069' }}>{line.brand}</div>
-        <div style={{ fontSize: 14, fontWeight: 600 }}>{line.name}</div>
-        <div className="mono" style={{ fontSize: 12.5, color: '#667069', marginTop: 2 }}>{formatINR(line.price)}/{line.unit}</div>
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', border: '1px solid #dfe3e0', borderRadius: 4, flex: '0 0 auto' }}>
-        <button
-          onClick={() => onDec(line.id)}
-          disabled={line.decDisabled}
-          style={{ width: 30, height: 30, border: 'none', background: 'none', fontSize: 16, fontWeight: 700, cursor: 'pointer', color: line.decDisabled ? '#c7ccc8' : '#17211f' }}
-        >
-          −
-        </button>
-        <div className="mono" style={{ padding: '0 12px', fontWeight: 700, fontSize: 13.5, minWidth: 36, textAlign: 'center' }}>{line.qty}</div>
-        <button
-          onClick={() => onInc(line.id)}
-          disabled={line.incDisabled}
-          style={{ width: 30, height: 30, border: 'none', background: 'none', fontSize: 16, fontWeight: 700, cursor: 'pointer', color: line.incDisabled ? '#c7ccc8' : '#17211f' }}
-        >
-          +
-        </button>
-      </div>
-      <div className="mono" style={{ fontWeight: 700, fontSize: 15, flex: '0 0 auto', minWidth: 90, textAlign: 'right' }}>{formatINR(line.lineTotal)}</div>
-      <button onClick={() => onRemove(line.id)} style={{ flex: '0 0 auto', background: 'none', border: 'none', color: '#94a099', fontSize: 12.5, cursor: 'pointer', textDecoration: 'underline' }}>
-        Remove
-      </button>
-    </div>
+    <span className="chip" style={{ background: bg }}>
+      <span className="chip__dot" style={{ background: dot }} />
+      {isRising ? 'Rising' : 'Fast Mover'}
+    </span>
   );
 }
 
-export default function CartPage({ cartLines, summary, accentColor, onInc, onDec, onRemove, onGoCatalog }) {
-  const [infoOpen, setInfoOpen] = useState(false);
-  const { subtotal, discountAmount, finalTotal, upcomingPct, meterFillWidth, tierPctLabel, nextExists, atMaxTier, nextAmountLabel } = summary;
-  const cartEmpty = cartLines.length === 0;
-
-  return (
-    <div className="cart-page" style={{ padding: 32, maxWidth: 1200, margin: '0 auto' }}>
-      <h1 style={{ fontSize: 22, margin: '0 0 20px' }}>Your Order</h1>
-
-      {cartEmpty ? (
-        <div style={{ background: '#fff', border: '1px solid #e2e5e1', borderRadius: 6, padding: '60px 20px', textAlign: 'center', color: '#667069' }}>
-          <div style={{ marginBottom: 16 }}>Your cart is empty.</div>
-          <button onClick={onGoCatalog} style={{ padding: '10px 20px', background: accentColor, color: '#fff', border: 'none', borderRadius: 4, fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
-            Browse Catalogue
+export default function CartPage({ cartLines, summary, infoOpen, onToggleInfo, onInc, onDec, onRemove, onGoShop, onGoCheckout }) {
+  if (cartLines.length === 0) {
+    return (
+      <section className="cart-page">
+        <h1 className="page-title">Your order</h1>
+        <div className="cart-empty">
+          <span>Your cart is empty.</span>
+          <button type="button" className="btn-primary" onClick={onGoShop}>
+            Browse products
           </button>
         </div>
-      ) : (
-        <div className="cart-columns" style={{ display: 'flex', gap: 28, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-          <div style={{ flex: '2 1 480px', minWidth: 380, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {cartLines.map((line) => (
-              <CartLine key={line.id} line={line} onInc={onInc} onDec={onDec} onRemove={onRemove} />
-            ))}
-          </div>
+      </section>
+    );
+  }
 
-          <div style={{ flex: '1 1 340px', minWidth: 300, display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div style={{ background: '#fff', border: '1px solid #e2e5e1', borderRadius: 6, padding: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 16 }}>
-                <span style={{ fontSize: 12.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#667069' }}>Upcoming-Brand Share</span>
-                <span className="mono" style={{ fontWeight: 700, fontSize: 16, color: '#e07a1f' }}>{upcomingPct.toFixed(1)}%</span>
-              </div>
-              <div style={{ position: 'relative', height: 10, background: '#eef0ed', borderRadius: 5, margin: '6px 0' }}>
-                <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', borderRadius: 5, background: '#e07a1f', width: `${meterFillWidth}%` }} />
-                <div style={{ position: 'absolute', left: '20%', top: -4, bottom: -4, width: 2, background: '#b8bfba' }} />
-                <div style={{ position: 'absolute', left: '40%', top: -4, bottom: -4, width: 2, background: '#b8bfba' }} />
-                <div style={{ position: 'absolute', left: '80%', top: -4, bottom: -4, width: 2, background: '#b8bfba' }} />
-              </div>
-              <div className="mono" style={{ position: 'relative', height: 16, fontSize: 10, color: '#94a099', marginBottom: 14 }}>
-                <span style={{ position: 'absolute', left: '20%', transform: 'translateX(-50%)' }}>10%</span>
-                <span style={{ position: 'absolute', left: '40%', transform: 'translateX(-50%)' }}>20%</span>
-                <span style={{ position: 'absolute', left: '80%', transform: 'translateX(-50%)' }}>40%</span>
-              </div>
-              <div style={{ fontSize: 13, color: '#4b5652', lineHeight: 1.5 }}>
-                {nextExists ? (
-                  <span>Add <strong>{nextAmountLabel}</strong> more of upcoming-brand items to reach the next discount tier.</span>
-                ) : atMaxTier ? (
-                  <span>You've reached the maximum 1.5% discount tier.</span>
-                ) : null}
-              </div>
-            </div>
+  const pctLabel = summary.pct.toFixed(1) + '%';
+  const tierLabel = summary.tier.pct.toFixed(1) + '%';
+  const meterWidth = (Math.min(summary.pct, 50) / 50) * 100 + '%';
 
-            <div className="info-popover-wrap" style={{ background: accentColor, borderRadius: 6, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: '#cfe6e1', fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Current Discount</span>
-                <button
-                  onClick={() => setInfoOpen((v) => !v)}
-                  style={{ width: 20, height: 20, borderRadius: '50%', border: '1px solid #cfe6e1', background: 'none', color: '#cfe6e1', fontSize: 12, fontWeight: 700, cursor: 'pointer', lineHeight: 1 }}
-                >
-                  i
+  return (
+    <section className="cart-page">
+      <h1 className="page-title">Your order</h1>
+      <div className="cart-layout">
+        <div className="cart-lines">
+          {cartLines.map((l) => {
+            const isRising = l.brandType === 'rising';
+            const pad = l.imageFit === 'contain' ? '7%' : '0%';
+            const blend = l.imageFit === 'contain' ? 'multiply' : 'normal';
+            const tint = isRising ? '#f3e3cc' : '#e5ebe4';
+            const cap = maxSetsFor(l) * l.moq;
+            return (
+              <div className="cart-line" key={l.id}>
+                <div className="cart-line__thumb" style={{ background: tint }}>
+                  <img src={l.image} alt="" style={{ objectFit: l.imageFit, mixBlendMode: blend, padding: pad }} />
+                </div>
+                <div className="cart-line__info">
+                  <Chip isRising={isRising} />
+                  <span className="cart-line__brand">{l.brand}</span>
+                  <span className="cart-line__name">{l.name}</span>
+                  <span className="cart-line__unit mono">
+                    {formatINR(l.price) + '/' + l.unit} · {isRising ? `Sets of ${l.moq} · max ${cap}` : `Max ${cap} cartons`}
+                  </span>
+                </div>
+                <div className="stepper">
+                  <button type="button" className="stepper__btn" aria-label="Remove one set" disabled={l.qty <= l.moq} onClick={() => onDec(l.id)}>
+                    −
+                  </button>
+                  <span className="stepper__value">{plural(l.qty, l.unit)}</span>
+                  <button type="button" className="stepper__btn" aria-label="Add one set" disabled={l.qty >= cap} onClick={() => onInc(l.id)}>
+                    +
+                  </button>
+                </div>
+                <span className="cart-line__total mono">{formatINR(l.lineTotal)}</span>
+                <button type="button" className="cart-line__remove" onClick={() => onRemove(l.id)}>
+                  Remove
                 </button>
               </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                <span className="mono" style={{ fontWeight: 800, fontSize: 28, color: '#f0902c' }}>{tierPctLabel}</span>
-                <span style={{ color: '#cfe6e1', fontSize: 12.5 }}>(upcoming brands = {upcomingPct.toFixed(1)}% of order)</span>
-              </div>
-              {infoOpen && <InfoPopover />}
+            );
+          })}
+        </div>
+        <div className="cart-side">
+          <div className="panel">
+            <div className="meter-head">
+              <span className="meter-head__label">Rising Brands share</span>
+              <span className="meter-head__pct">{pctLabel}</span>
             </div>
-
-            <div style={{ background: '#fff', border: '1px solid #e2e5e1', borderRadius: 6, padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, color: '#4b5652' }}>
-                <span>Subtotal</span><span className="mono">{formatINR(subtotal)}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, color: '#e07a1f' }}>
-                <span>Discount</span><span className="mono">−{formatINR(discountAmount)}</span>
-              </div>
-              <div style={{ borderTop: '1px solid #e2e5e1', margin: '4px 0' }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 17, fontWeight: 700 }}>
-                <span>Total</span><span className="mono">{formatINR(finalTotal)}</span>
-              </div>
-              <button style={{ marginTop: 8, padding: '13px 20px', background: '#17211f', color: '#fff', border: 'none', borderRadius: 4, fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
-                Proceed to Checkout
+            <div className="meter-track">
+              <div className="meter-fill" style={{ width: meterWidth }} />
+              <div className="meter-marker" style={{ left: '20%' }} />
+              <div className="meter-marker" style={{ left: '40%' }} />
+              <div className="meter-marker" style={{ left: '80%' }} />
+            </div>
+            <div className="meter-labels">
+              <span style={{ left: '20%' }}>10%</span>
+              <span style={{ left: '40%' }}>20%</span>
+              <span style={{ left: '80%' }}>40%</span>
+            </div>
+            <div className="meter-next">{nextTierMessage(summary)}</div>
+          </div>
+          <div className="discount-card">
+            <div className="discount-head">
+              <span className="discount-head__label">Current discount</span>
+              <button type="button" className="discount-info-btn" aria-label="Discount tiers" onClick={onToggleInfo}>
+                i
               </button>
             </div>
+            <div className="discount-value-row">
+              <span className="discount-value">{tierLabel}</span>
+              <span className="discount-sub">Rising Brands = {pctLabel} of order</span>
+            </div>
+            {infoOpen && (
+              <div className="discount-tiers">
+                <span className="discount-tiers__title">Cart discount tiers</span>
+                <div className="tier-row">
+                  <span>Under 10%</span>
+                  <span>0%</span>
+                </div>
+                <div className="tier-row">
+                  <span>10% – 19.9%</span>
+                  <span>0.5%</span>
+                </div>
+                <div className="tier-row">
+                  <span>20% – 39.9%</span>
+                  <span>1.0%</span>
+                </div>
+                <div className="tier-row">
+                  <span>40% and above</span>
+                  <span>1.5%</span>
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="panel totals-card">
+            <div className="totals-row">
+              <span>Subtotal</span>
+              <span className="mono">{formatINR(summary.subtotal)}</span>
+            </div>
+            <div className="totals-row totals-row--discount">
+              <span>Discount</span>
+              <span className="mono">−{formatINR(summary.discount)}</span>
+            </div>
+            <div className="hr" />
+            <div className="totals-row totals-row--total">
+              <span>Total</span>
+              <span className="mono">{formatINR(summary.total)}</span>
+            </div>
+            <button type="button" className="btn-primary" style={{ marginTop: '8px', minHeight: '52px' }} onClick={onGoCheckout}>
+              Proceed to checkout
+            </button>
           </div>
         </div>
-      )}
-    </div>
+      </div>
+    </section>
   );
 }
