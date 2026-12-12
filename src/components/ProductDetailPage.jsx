@@ -48,7 +48,9 @@ export default function ProductDetailPage({
             <span className="product-price" style={{ color: ink }}>
               {formatINR(product.price) + '/' + product.unit}
             </span>
-            <span className="product-moq">{isRising ? `Minimum order ${plural(product.moq, product.unit)}` : 'Sold by the carton'}</span>
+            <span className="product-moq">
+              {isRising ? `Minimum order ${plural(product.moq, product.unit)}` : product.moq > 1 ? `Sold by the carton of ${product.moq}` : 'Sold by the carton'}
+            </span>
           </div>
           <div className="stepper-card">
             <div className="stepper-card__head">

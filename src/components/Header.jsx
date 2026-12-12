@@ -1,11 +1,14 @@
-const TABS = [
-  { key: 'home', label: 'Featured', count: 24 },
-  { key: 'all', label: 'All', count: 90 },
-  { key: 'f', label: 'Fast Movers', count: 45 },
-  { key: 'r', label: 'Rising Brands', count: 45 },
-];
+import { PRODUCTS } from '../data/businessLogic.js';
 
 export default function Header({ search, onSearchChange, onGoShop, onGoCart, cartCount, tab, onSelectTab }) {
+  const fastCount = PRODUCTS.filter((p) => p.brandType === 'fast_mover').length;
+  const risingCount = PRODUCTS.filter((p) => p.brandType === 'rising').length;
+  const TABS = [
+    { key: 'home', label: 'Featured', count: 24 },
+    { key: 'all', label: 'All', count: PRODUCTS.length },
+    { key: 'f', label: 'Fast Movers', count: fastCount },
+    { key: 'r', label: 'Rising Brands', count: risingCount },
+  ];
   return (
     <>
       <div className="topbar">

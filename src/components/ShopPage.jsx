@@ -55,7 +55,7 @@ export default function ShopPage({ tab, onSelectTab, category, search, sort, car
             </div>
             {effectiveTab === 'home' && (
               <button type="button" className="section__more" style={{ color: sec.ink }} onClick={() => onSelectTab(sec.key === 'fast_mover' ? 'f' : 'r')}>
-                View all 45
+                View all {sec.key === 'fast_mover' ? allFast.length : allRising.length}
               </button>
             )}
           </div>

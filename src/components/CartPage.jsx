@@ -1,5 +1,10 @@
 import { formatINR, plural, maxSetsFor, nextTierMessage } from '../data/businessLogic.js';
 
+function cartonsNote(l, cap) {
+  if (l.moq > 1) return `Cartons of ${l.moq} · max ${maxSetsFor(l)} cartons`;
+  return `Max ${cap} cartons`;
+}
+
 function Chip({ isRising }) {
   const bg = isRising ? '#fbe5cb' : '#dcece6';
   const dot = isRising ? '#c2570a' : '#0d3f3a';
@@ -51,7 +56,7 @@ export default function CartPage({ cartLines, summary, infoOpen, onToggleInfo, o
                   <span className="cart-line__brand">{l.brand}</span>
                   <span className="cart-line__name">{l.name}</span>
                   <span className="cart-line__unit mono">
-                    {formatINR(l.price) + '/' + l.unit} · {isRising ? `Sets of ${l.moq} · max ${cap}` : `Max ${cap} cartons`}
+                    {formatINR(l.price) + '/' + l.unit} · {isRising ? `Sets of ${l.moq} · max ${cap}` : cartonsNote(l, cap)}
                   </span>
                 </div>
                 <div className="stepper">
