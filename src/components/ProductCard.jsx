@@ -4,7 +4,7 @@ export default function ProductCard({ product, qty, cap, tint, ink, onOpen, onAd
   const pad = product.imageFit === 'contain' ? '7%' : '0%';
   const blend = product.imageFit === 'contain' ? 'multiply' : 'normal';
   const added = qty > 0;
-  const meta = product.brand + (product.brandType === 'rising' ? ' · MOQ 12' : '');
+  const meta = product.brand + (product.moq > 1 ? ' · Carton of ' + product.moq : '');
   const addLabel =
     (added ? 'Add another ' : 'Add ') +
     plural(product.moq, product.unit) +

@@ -2,18 +2,11 @@ import PRODUCTS from './products.json';
 
 export { PRODUCTS };
 
-export const CATEGORIES = [
-  'Beverages',
-  'Snacks & Confectionery',
-  'Staples',
-  'Dry Fruits',
-  'Personal Care',
-  'Home & Cleaning',
-];
+export const CATEGORIES = ['Snacks & Confectionery', 'Staples', 'Dry Fruits', 'Personal Care'];
 
-// Curated order for the home page's two 12-item columns.
-export const HOME_FAST_MOVERS = ['f0', 'f5', 'f12', 'f13', 'f28', 'f7', 'f21', 'f29', 'f9', 'f20', 'f41', 'f44'];
-export const HOME_RISING_BRANDS = ['r0', 'r9', 'r22', 'r36', 'r4', 'r11', 'r24', 'r40', 'r27', 'r30', 'r6', 'r43'];
+// Order for the home page's two 12-item columns.
+export const HOME_FAST_MOVERS = ['f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11'];
+export const HOME_RISING_BRANDS = ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r11'];
 
 const TIERS = [
   { max: 10, pct: 0 }, // Rising share < 10%  -> 0%
